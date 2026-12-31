@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TripWise — a smart travel planner built with HTML, CSS and JavaScript.">
+  <title>TripWise | Smart Travel Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark">✈</span><span>TripWise</span></a>
+      <p class="eyebrow side-label">WORKSPACE</p>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-link active" data-view="dashboard">⌂ <span>Dashboard</span></button>
+        <button class="nav-link" data-view="explore">◎ <span>Explore places</span></button>
+        <button class="nav-link" data-view="itinerary">▦ <span>My itinerary</span></button>
+        <button class="nav-link" data-view="budget">₹ <span>Budget tracker</span></button>
+        <button class="nav-link" data-view="saved">☆ <span>Saved trips</span></button>
+        <button class="nav-link" data-view="compare">⇄ <span>Compare places</span></button>
+        <button class="nav-link" data-view="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="sidebar-tip"><span>💡</span><strong>Travel tip</strong><p>Good trips start with a great plan. Organise your journey with TripWise.</p></div>
+      <small class="side-footer">TripWise © 2026</small>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menuBtn" aria-label="Toggle menu">☰</button>
+        <div><p class="eyebrow">YOUR PERSONAL TRAVEL COMPANION</p><h1 id="pageTitle">Travel dashboard</h1></div>
+        <div class="top-actions">
+          <span class="selected-pill" id="headerDestination">No destination selected</span>
+          <button class="icon-button" id="refreshBtn" title="Refresh destination data" aria-label="Refresh">↻</button>
+          <button class="icon-button" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☾</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="hero">
+          <div><p class="eyebrow light">READY FOR YOUR NEXT ADVENTURE?</p><h2>Explore the world,<br>one trip at a time. 🌍</h2><p>Your journey begins with a smart plan. Let's make it memorable.</p><button class="button button-light" data-jump="explore">Explore destinations →</button></div>
+          <div class="hero-art" aria-hidden="true">🌍</div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>📍</span><p>Selected destination</p><strong id="statDestination">—</strong></article>
+          <article class="stat-card"><span>🗓️</span><p>Activities planned</p><strong id="statActivities">0</strong></article>
+          <article class="stat-card"><span>💰</span><p>Estimated spending</p><strong id="statSpent">₹0</strong></article>
+          <article class="stat-card"><span>⭐</span><p>Saved trips</p><strong id="statTrips">0</strong></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">DISCOVER SOMETHING NEW</p><h2>Explore destinations</h2><p>Search for a city and select the exact location.</p></div></div>
+        <div class="panel search-panel">
+          <form id="searchForm" class="search-row">
+            <label class="sr-only" for="searchInput">Search destination</label>
+            <input id="searchInput" type="search" minlength="2" placeholder="Try Paris, Tokyo, Bengaluru…" autocomplete="off" required>
+            <button class="button primary" id="searchBtn">Search places</button>
+          </form>
+          <p class="hint" id="searchStatus" aria-live="polite">Start typing to find destinations. Search is debounced.</p>
+          <div id="searchResults" class="results-grid"></div>
+        </div>
+        <div id="destinationPanel" class="destination-layout hidden">
+          <section class="panel destination-card">
+            <div class="panel-heading"><div><p class="eyebrow">YOUR SELECTED DESTINATION</p><h2 id="placeName">Choose a destination</h2><p id="placeSubtitle">Country and region will appear here.</p></div><button class="button subtle" id="refreshWeatherBtn">↻ Refresh</button></div>
+            <div class="details-grid" id="placeDetails"></div>
+            <a id="mapLink" class="text-link" href="#" target="_blank" rel="noopener">Open location map ↗</a>
+          </section>
+          <section class="panel weather-panel">
+            <div class="panel-heading"><div><p class="eyebrow">WEATHER UPDATE</p><h2>Current weather ☀️</h2></div><span class="live-dot">Live data</span></div>
+            <div id="weatherCurrent" class="weather-current"><p class="muted">Select a destination to load weather.</p></div>
+            <div class="sun-row" id="sunInfo"></div>
+            <h3 class="subheading">7-day forecast</h3><div id="forecastGrid" class="forecast-grid"></div>
+            <p class="error-text" id="weatherError" aria-live="polite"></p>
+          </section>
+        </div>
+        <div class="two-column">
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">PLAN YOUR DAYS</p><h2>Upcoming activities</h2></div><button class="button subtle" data-jump="itinerary">View all</button></div><div id="dashboardActivities" class="compact-list"><p class="empty-state">No activities yet. Add your first plan.</p></div></section>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SMART MONEY MANAGEMENT</p><h2>Budget overview</h2></div><button class="button subtle" data-jump="budget">Manage</button></div><div id="dashboardBudget"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="exploreView">
+        <div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT FAVOURITE PLACE</p><h2>Explore places 🌍</h2><p>Search results show multiple matching cities. Choose one to load its weather and local time.</p></div></div>
+        <div class="panel"><form id="exploreSearchForm" class="search-row"><input id="exploreSearchInput" type="search" minlength="2" placeholder="Enter a city name…" required><button class="button primary">Search</button></form><p class="hint" id="exploreSearchStatus" aria-live="polite">Search for a destination.</p><div id="exploreResults" class="results-grid"></div></div>
+        <div id="exploreDestination" class="panel hidden"></div>
+      </section>
+
+      <section class="view" id="itineraryView">
+        <div class="section-heading"><div><p class="eyebrow">PLAN YOUR DAYS</p><h2>My itinerary 📅</h2><p>Add, edit and organise activities by date and time.</p></div><button class="button primary" id="addActivityBtn">＋ Add activity</button></div>
+        <div class="panel filters"><label>Filter by date<input type="date" id="dateFilter"></label><label>Category<select id="categoryFilter"><option value="all">All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option></select></label><button class="button subtle" id="clearFiltersBtn">Clear filters</button><span class="filter-count" id="activityCount">0 activities</span></div>
+        <div id="itineraryList" class="itinerary-list"><p class="empty-state">No activities yet. Add your first activity.</p></div>
+      </section>
+
+      <section class="view" id="budgetView">
+        <div class="section-heading"><div><p class="eyebrow">SMART MONEY MANAGEMENT</p><h2>Budget tracker 💰</h2><p>Track your planned spending and convert currencies using current reference rates.</p></div></div>
+        <div class="budget-layout">
+          <section class="panel"><h2>Trip budget</h2><form id="budgetForm" class="stack-form"><label>Total trip budget (INR)<input id="budgetAmount" type="number" min="1" step="0.01" placeholder="e.g. 50000" required></label><button class="button primary">Save budget</button></form><div id="budgetSummary"></div><div id="budgetCategories" class="category-bars"></div></section>
+          <section class="panel"><p class="eyebrow">TRAVEL MONEY</p><h2>Currency converter</h2><form id="currencyForm" class="stack-form"><label>Amount<input id="currencyAmount" type="number" min="0.01" step="any" value="1000" required></label><div class="form-grid"><label>From<select id="fromCurrency"></select></label><label>To<select id="toCurrency"></select></label></div><button class="button primary" id="convertBtn">Convert currency</button></form><div id="currencyResult" class="result-box" aria-live="polite">Enter an amount and choose currencies.</div><p class="hint" id="currencyUpdated"></p></section>
+        </div>
+        <div class="panel"><p class="eyebrow">AUTOMATIC CALCULATION</p><h2>Activity spending</h2><p class="muted">Activity costs are totalled from your itinerary and grouped by category. All amounts are stored in INR.</p><div id="budgetActivityTable"></div></div>
+      </section>
+
+      <section class="view" id="savedView">
+        <div class="section-heading"><div><p class="eyebrow">YOUR TRAVEL COLLECTION</p><h2>Saved trips ⭐</h2><p>Save, reopen, rename, duplicate and manage complete travel plans.</p></div><button class="button primary" id="saveTripBtn">＋ Save current trip</button></div>
+        <div id="savedTrips" class="saved-grid"><p class="empty-state">You have not saved any trips yet.</p></div>
+      </section>
+
+      <section class="view" id="compareView">
+        <div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR NEXT DESTINATION</p><h2>Compare places ⇄</h2><p>Compare weather, timezone, local time and seven-day temperature information.</p></div></div>
+        <section class="panel"><form id="compareForm" class="compare-form"><label>First destination<input id="compareA" placeholder="Paris" value="Paris" required></label><label>Second destination<input id="compareB" placeholder="London" value="London" required></label><button class="button primary">Compare destinations</button></form><p class="hint" id="compareStatus" aria-live="polite"></p><div id="comparisonResult"></div></section>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings ⚙</h2><p>Manage your local application preferences.</p></div></div>
+        <section class="panel settings-panel"><h3>Appearance</h3><p>Choose a theme for TripWise.</p><button class="button subtle" id="settingsThemeBtn">Toggle light / dark theme</button><hr><h3>Data and privacy</h3><p>Your saved trips, activities and preferences are stored in this browser using LocalStorage. They are not uploaded to a TripWise server.</p><button class="button danger-outline" id="clearDataBtn">Clear all local TripWise data</button><p class="hint">This action cannot be undone. Export your trips first if you want a backup.</p></section>
+      </section>
+
+      <footer class="footer">✈ TripWise · Explore more. Worry less. Travel smarter. <span>Weather: Open-Meteo · Exchange rates: Frankfurter</span></footer>
+    </main>
+  </div>
+
+  <dialog id="activityDialog" class="modal">
+    <form id="activityForm" method="dialog" class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">YOUR TRAVEL PLAN</p><h2 id="activityModalTitle">Add activity</h2></div><button type="button" class="icon-button" data-close="activityDialog" aria-label="Close">✕</button></div>
+      <input type="hidden" id="activityId">
+      <label>Activity title<input id="activityTitle" maxlength="90" placeholder="e.g. Visit the museum" required></label>
+      <div class="form-grid"><label>Date<input type="date" id="activityDate" required></label><label>Category<select id="activityCategory"><option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option></select></label></div>
+      <div class="form-grid"><label>Start time<input type="time" id="activityStart" required></label><label>End time<input type="time" id="activityEnd" required></label></div>
+      <label>Location<input id="activityLocation" placeholder="Place or address" required></label>
+      <label>Estimated cost (₹)<input id="activityCost" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Notes<textarea id="activityNotes" rows="3" placeholder="Any details to remember?"></textarea></label>
+      <p id="activityError" class="error-text" aria-live="polite"></p>
+      <div class="modal-actions"><button type="button" class="button subtle" data-close="activityDialog">Cancel</button><button class="button primary" id="activitySubmitBtn">Save activity</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tripDialog" class="modal">
+    <form id="tripForm" method="dialog" class="modal-card">
+      <div class="modal-heading"><div><p class="eyebrow">SAVE YOUR JOURNEY</p><h2 id="tripModalTitle">Save current trip</h2></div><button type="button" class="icon-button" data-close="tripDialog">✕</button></div>
+      <label>Trip name<input id="tripName" maxlength="80" placeholder="e.g. Summer in Europe" required></label>
+      <div class="form-grid"><label>Start date<input id="tripStart" type="date" required></label><label>End date<input id="tripEnd" type="date" required></label></div>
+      <label>Trip notes<textarea id="tripNotes" rows="3" placeholder="What is this trip about?"></textarea></label>
+      <p id="tripError" class="error-text" aria-live="polite"></p>
+      <div class="modal-actions"><button type="button" class="button subtle" data-close="tripDialog">Cancel</button><button class="button primary">Save trip</button></div>
+    </form>
+  </dialog>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+</body>
+</html>
